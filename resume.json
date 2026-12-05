@@ -38,7 +38,7 @@
       "location": "Hybrid",
       "highlights": [
         "Delivered 8+ technical talks, mentored students, and judged hackathons at colleges",
-        "Published 4 technical articles on anishshobithps.com"
+        "Published 4+ technical articles"
       ]
     },
     {
@@ -75,7 +75,7 @@
   "skills": [
     {
       "name": "Languages",
-      "keywords": ["TypeScript", "JavaScript", "Python", "C++", "Go"]
+      "keywords": ["TypeScript", "JavaScript", "Python", "C++"]
     },
     {
       "name": "Frontend",
@@ -88,20 +88,24 @@
     {
       "name": "Data and Tools",
       "keywords": ["PostgreSQL", "Drizzle", "Docker", "CI/CD", "Vite"]
+    },
+    {
+      "name": "Security and Networking",
+      "keywords": ["Kali Linux", "Metasploit", "Metasploitable 2", "John the Ripper", "Cisco Packet Tracer"]
     }
   ],
   "projects": [
     {
-      "name": "biga",
+      "name": "Biga",
       "url": "https://n10nce.dev/p/biga",
-      "description": "Live, read-only code sharing: a Go CLI streams local file changes to a Next.js web viewer in real time over Server-Sent Events, backed by a Go API on Postgres and self-hostable with Docker.",
-      "keywords": ["Go", "TypeScript", "Next.js", "PostgreSQL", "Docker"]
+      "description": "Live, read-only code sharing: a CLI streams local file changes to a Next.js web viewer in real time over Server-Sent Events, backed by a REST API on Postgres and self-hostable with Docker.",
+      "keywords": ["TypeScript", "Next.js", "PostgreSQL", "Docker"]
     },
     {
-      "name": "anishshobithps.com",
-      "url": "https://n10nce.dev/p/website",
-      "description": "Full-stack portfolio, blog, and guestbook on Next.js 16 and React 19: MDX posts with reactions and threaded comments behind Clerk auth, plus an owner-only admin for projects and short links, on Neon Postgres with Drizzle.",
-      "keywords": ["Next.js", "React", "TypeScript", "Drizzle", "PostgreSQL", "Clerk"]
+      "name": "New Tab Dashboard",
+      "url": "https://n10nce.dev/p/browser",
+      "description": "Cross-browser (Chromium and Firefox) extension that replaces the new tab with a customizable, drag-and-resize widget dashboard: merged dev news, GitHub trending, WakaTime stats, tasks, quick links, and weather. A private, local-first personal-productivity hub with no accounts or telemetry, built on WXT and React 19.",
+      "keywords": ["WXT", "React", "TypeScript", "Tailwind CSS", "Browser Extension"]
     },
     {
       "name": "The Mandala Studio",

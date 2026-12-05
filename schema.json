@@ -37,7 +37,6 @@
         "JavaScript",
         "Python",
         "C++",
-        "Go",
         "React",
         "Next.js",
         "Tailwind CSS",
@@ -49,7 +48,12 @@
         "Drizzle",
         "Docker",
         "CI/CD",
-        "Vite"
+        "Vite",
+        "Kali Linux",
+        "Metasploit",
+        "Metasploitable 2",
+        "John the Ripper",
+        "Cisco Packet Tracer"
       ],
       "hasOccupation": [
         {
@@ -95,15 +99,15 @@
       "workExample": [
         {
           "@type": "SoftwareSourceCode",
-          "name": "biga",
+          "name": "Biga",
           "url": "https://n10nce.dev/p/biga",
-          "programmingLanguage": ["Go", "TypeScript", "Next.js", "PostgreSQL", "Docker"]
+          "programmingLanguage": ["TypeScript", "Next.js", "PostgreSQL", "Docker"]
         },
         {
           "@type": "SoftwareSourceCode",
-          "name": "anishshobithps.com",
-          "url": "https://n10nce.dev/p/website",
-          "programmingLanguage": ["Next.js", "React", "TypeScript", "Drizzle", "PostgreSQL", "Clerk"]
+          "name": "New Tab Dashboard",
+          "url": "https://n10nce.dev/p/browser",
+          "programmingLanguage": ["WXT", "React", "TypeScript", "Tailwind CSS", "Browser Extension"]
         },
         {
           "@type": "SoftwareSourceCode",
@@ -219,8 +223,8 @@
             "Side Projects"
           ],
           "itemListElement": [
-            { "@type": "ListItem", "position": 1, "name": "biga" },
-            { "@type": "ListItem", "position": 2, "name": "anishshobithps.com" },
+            { "@type": "ListItem", "position": 1, "name": "Biga" },
+            { "@type": "ListItem", "position": 2, "name": "New Tab Dashboard" },
             { "@type": "ListItem", "position": 3, "name": "The Mandala Studio" }
           ]
         }
