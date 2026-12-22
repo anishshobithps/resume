@@ -7,12 +7,8 @@
 \RequirePackage{XCharter}
 \RequirePackage{xstring}
 \RequirePackage{geometry}
-\RequirePackage{fancyhdr}
-\RequirePackage{etoolbox}
 \RequirePackage{microtype}
-\RequirePackage{datetime2}
 \RequirePackage{embedfile}
-\RequirePackage{accsupp}
 
 \geometry{a4paper, margin=0.4in}
 
@@ -21,7 +17,6 @@
 \input{glyphtounicode}
 \pdfgentounicode=1
 
-% PDF/UA - mark document as tagged for accessibility
 \pdfminorversion=7
 \pdfobjcompresslevel=0
 
@@ -38,11 +33,91 @@
 \setlength{\parskip}{0pt}
 \setlength{\parindent}{0pt}
 
-\newcommand{\technologies}[1]{\textit{Technologies: #1}}
+\newcommand{\sectiongap}{\par\vspace{-14pt}\vfill}
 
-\newcommand{\atslink}[3]{%
-  \href{#1}{\BeginAccSupp{method=pdfstringdef,ActualText={#3}}#2\EndAccSupp{}}%
-}
+\ExplSyntaxOn
+\box_new:N \l__ats_box
+\str_new:N \l__ats_hex_str
+\tl_new:N \l__ats_width_tl
+\tl_new:N \l__ats_height_tl
+\tl_new:N \l__ats_depth_tl
+\tl_new:N \l__ats_visible_tl
+\tl_new:N \l__ats_unicode_tl
+\tl_new:N \l__ats_glyph_tl
+\tl_new:N \l__ats_font_tl
+
+\cs_new_protected:Npn \__ats_measure:n #1
+  {
+    \hbox_set:Nn \l__ats_box {#1}
+    \tl_set:Ne \l__ats_width_tl { \dim_to_decimal_in_bp:n { \box_wd:N \l__ats_box } }
+    \tl_set:Ne \l__ats_height_tl { \dim_to_decimal_in_bp:n { \box_ht:N \l__ats_box } }
+    \tl_set:Ne \l__ats_depth_tl { \dim_to_decimal_in_bp:n { \box_dp:N \l__ats_box } }
+  }
+
+\cs_new_protected:Npn \__ats_object:nN #1#2
+  {
+    \tex_immediate:D \tex_pdfobj:D #1
+    \tl_set:Ne #2 { \int_use:N \tex_pdflastobj:D }
+  }
+
+\cs_new_protected:Npn \__ats_unicode:n #1
+  {
+    \str_set_convert:Nnnn \l__ats_hex_str {#1} { } { utf16be / hex }
+    \__ats_object:nN
+      {
+        stream
+          {
+            /CIDInit ~ /ProcSet ~ findresource ~ begin ~ 12 ~ dict ~ begin ~ begincmap ~
+            /CMapName ~ /AtsLink ~ def ~ /CMapType ~ 2 ~ def ^^J
+            1 ~ begincodespacerange ^^J <00> ~ <FF> ^^J endcodespacerange ^^J
+            1 ~ beginbfchar ^^J <41> ~ < \l__ats_hex_str > ^^J endbfchar ^^J
+            endcmap ~ CMapName ~ currentdict ~ /CMap ~ defineresource ~ pop ~ end ~ end
+          }
+      }
+      \l__ats_unicode_tl
+  }
+
+\cs_new_protected:Npn \__ats_font:
+  {
+    \tex_immediate:D \tex_pdfxform:D \l__ats_box
+    \tl_set:Ne \l__ats_visible_tl { \int_use:N \tex_pdflastxform:D }
+    \__ats_object:nN
+      { stream { \l__ats_width_tl \c_space_tl 0 ~ d0 ~ 1 ~ 0 ~ 0 ~ 1 ~ 0 ~ - \l__ats_depth_tl \c_space_tl cm ~ /V ~ Do } }
+      \l__ats_glyph_tl
+    \__ats_object:nN
+      {
+        {
+          << ~ /Type ~ /Font ~ /Subtype ~ /Type3 ~
+          /FontBBox ~ [ 0 ~ - \l__ats_depth_tl \c_space_tl \l__ats_width_tl \c_space_tl \l__ats_height_tl ] ~
+          /FontMatrix ~ [ 0.1 ~ 0 ~ 0 ~ 0.1 ~ 0 ~ 0 ] ~
+          /FirstChar ~ 65 ~ /LastChar ~ 65 ~ /Widths ~ [ \l__ats_width_tl ] ~
+          /Encoding ~ << ~ /Type ~ /Encoding ~ /Differences ~ [ 65 ~ /link ] ~ >> ~
+          /CharProcs ~ << ~ /link ~ \l__ats_glyph_tl \c_space_tl 0 ~ R ~ >> ~
+          /Resources ~ << ~ /XObject ~ << ~ /V ~ \l__ats_visible_tl \c_space_tl 0 ~ R ~ >> ~ >> ~
+          /ToUnicode ~ \l__ats_unicode_tl \c_space_tl 0 ~ R ~ >>
+        }
+      }
+      \l__ats_font_tl
+  }
+
+\cs_new_protected:Npn \__ats_show:nn #1#2
+  {
+    \__ats_measure:n {#1}
+    \hbox_set_to_wd:Nnn \l_tmpa_box { \box_wd:N \l__ats_box }
+      { \tex_pdfliteral:D { BT ~ /T ~ 10 ~ Tf ~ <41> ~ Tj ~ ET } \hfil }
+    \box_set_ht:Nn \l_tmpa_box { \box_ht:N \l__ats_box }
+    \box_set_dp:Nn \l_tmpa_box { \box_dp:N \l__ats_box }
+    \__ats_unicode:n {#2}
+    \__ats_font:
+    \tex_immediate:D \tex_pdfxform:D
+      resources { /Font ~ << ~ /T ~ \l__ats_font_tl \c_space_tl 0 ~ R ~ >> } \l_tmpa_box
+    \mode_leave_vertical:
+    \tex_pdfrefxform:D \tex_pdflastxform:D
+  }
+
+\NewDocumentCommand \atslink { m m m }
+  { \href {#1} { \__ats_show:nn {#2} {#3} } }
+\ExplSyntaxOff
 
 \newcommand{\shorturl}[1]{%
   \StrSubstitute{#1}{https://}{}[\Result]%
@@ -54,23 +129,26 @@
 \newcommand{\skills}[2]{\textbf{#1:} #2}
 
 \newcommand{\project}[4]{%
-  \textbf{#1} \hfill \shorturl{#2} \\
-  \vspace{-9pt}
+  \textbf{#1} | \textit{#3} \hfill \shorturl{#2} \\
+  \vspace{-6pt}
   \begin{itemize}
-    \item \technologies{#3}
     #4
   \end{itemize}
 }
 
 \newcommand{\experience}[5]{%
   \noindent\textbf{#1,} {#2} -- #3 \hfill #4 \\
-  \vspace{-9pt}
+  \vspace{-6pt}
   \begin{itemize}
     #5
   \end{itemize}
 }
 
-\newcommand{\education}[4]{%
+\newcommand{\education}[5]{%
   \textbf{#1} \hfill #4 \\
-  \href{#3}{#2}%
+  \href{#3}{#2} \\
+  \vspace{-6pt}
+  \begin{itemize}
+    #5
+  \end{itemize}
 }

@@ -3,10 +3,19 @@
 \project
   {Biga}
   {https://n10nce.dev/p/biga}
-  {TypeScript, Next.js, PostgreSQL, Docker}
+  {Go, TypeScript, Next.js, PostgreSQL, Redis, Protocol Buffers, Docker}
   {
-    \item Built a live code-sharing tool: a CLI streams local file changes to a Next.js web viewer in real time over Server-Sent Events
-    \item Backed it with a REST API on Postgres and a one-command Docker Compose self-host stack
+    \item Built a live code-sharing tool: a Go CLI streams file changes to a Next.js viewer as protobuf frames
+    \item Designed its Go API to scale across instances via Redis pub/sub, with WCAG checks enforced in CI
+  }
+
+\project
+  {VoxShield}
+  {https://github.com/what-group/VoxShield}
+  {TypeScript, Next.js, Gemini API, ElevenLabs, Redis}
+  {
+    \item Created an LLM voice agent that stages live scam calls in three languages so parents can practice
+    \item Paired the LLM with a rule engine that decides each result, covered by unit and browser tests
   }
 
 \project
@@ -14,15 +23,6 @@
   {https://n10nce.dev/p/browser}
   {WXT, React 19, TypeScript, Tailwind CSS, Manifest V3}
   {
-    \item Built a cross-browser (Chromium and Firefox) extension on WXT and React 19 that replaces the new tab with a drag-and-resize widget dashboard: merged dev news, GitHub trending, WakaTime stats, tasks, quick links, and weather
-    \item Shipped it as a private, local-first personal-productivity hub with no accounts or telemetry, feeds refreshed in the background, OKLCH theming, and keyboard-accessible widgets
-  }
-
-\project
-  {The Mandala Studio}
-  {https://n10nce.dev/p/mandala}
-  {React 19, TypeScript, Vite, SVG, Tailwind CSS}
-  {
-    \item Built an interactive SVG mandala generator on React 19 and Vite with ten pattern types and controls for rings, symmetry, and complexity
-    \item Added an OKLCH color editor, shareable URL-encoded config, and SVG, PNG, and WebP export up to 4K
+    \item Developed a Chromium and Firefox extension that turns the new tab into a drag-and-resize dashboard
+    \item Kept it local-first and keyboard accessible, with unit and browser tests in Vitest and Playwright
   }

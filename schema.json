@@ -20,40 +20,58 @@
         "addressRegion": "Karnataka",
         "addressCountry": "IN"
       },
+      "affiliation": {
+        "@type": "CollegeOrUniversity",
+        "name": "Manipal School of Information Sciences",
+        "url": "https://www.manipal.edu/msis-manipal"
+      },
       "alumniOf": [
-        {
-          "@type": "CollegeOrUniversity",
-          "name": "Manipal School of Information Sciences",
-          "url": "https://www.manipal.edu/msis-manipal"
-        },
         {
           "@type": "CollegeOrUniversity",
           "name": "St Joseph Engineering College",
           "url": "https://sjec.ac.in"
         }
       ],
+      "award": [
+        "Finalist, Wispr Flow Hackathon",
+        "Winner, Devhost 2024 Hackathon",
+        "2nd Place, SJEC Premier Hackathon"
+      ],
       "knowsAbout": [
         "TypeScript",
         "JavaScript",
         "Python",
+        "SQL",
         "C++",
+        "Bash",
+        "HTML",
+        "CSS",
         "React",
         "Next.js",
+        "Astro",
         "Tailwind CSS",
         "shadcn/ui",
+        "Design Systems",
+        "Accessibility",
         "Node.js",
         "REST",
-        "Server-Sent Events",
+        "Distributed Systems",
         "PostgreSQL",
+        "MongoDB",
+        "Redis",
         "Drizzle",
+        "Git",
         "Docker",
         "CI/CD",
-        "Vite",
-        "Kali Linux",
+        "Linux",
+        "Playwright",
+        "Vitest",
+        "OWASP Top 10",
+        "Threat Modeling",
         "Metasploit",
-        "Metasploitable 2",
         "John the Ripper",
-        "Cisco Packet Tracer"
+        "Networking",
+        "Packet Tracer"
       ],
       "hasOccupation": [
         {
@@ -68,7 +86,7 @@
             "@type": "Place",
             "name": "Hybrid"
           },
-          "startDate": "2023-01"
+          "startDate": "2020-01"
         },
         {
           "@type": "Occupation",
@@ -101,19 +119,19 @@
           "@type": "SoftwareSourceCode",
           "name": "Biga",
           "url": "https://n10nce.dev/p/biga",
-          "programmingLanguage": ["TypeScript", "Next.js", "PostgreSQL", "Docker"]
+          "programmingLanguage": ["Go", "TypeScript", "Next.js", "PostgreSQL", "Redis", "Protocol Buffers", "Docker"]
+        },
+        {
+          "@type": "SoftwareSourceCode",
+          "name": "VoxShield",
+          "url": "https://github.com/what-group/VoxShield",
+          "programmingLanguage": ["TypeScript", "Next.js", "Gemini API", "ElevenLabs", "Redis"]
         },
         {
           "@type": "SoftwareSourceCode",
           "name": "New Tab Dashboard",
           "url": "https://n10nce.dev/p/browser",
-          "programmingLanguage": ["WXT", "React", "TypeScript", "Tailwind CSS", "Browser Extension"]
-        },
-        {
-          "@type": "SoftwareSourceCode",
-          "name": "The Mandala Studio",
-          "url": "https://n10nce.dev/p/mandala",
-          "programmingLanguage": ["React", "TypeScript", "Vite", "SVG", "Tailwind CSS"]
+          "programmingLanguage": ["WXT", "React", "TypeScript", "Tailwind CSS", "Manifest V3"]
         }
       ],
       "copyrightYear": 2024,
@@ -150,7 +168,7 @@
             {
               "@type": "ListItem",
               "position": 1,
-              "name": "Developer Advocate (Independent)"
+              "name": "Open Source Developer (Independent)"
             },
             {
               "@type": "ListItem",
@@ -182,6 +200,21 @@
         },
         {
           "@type": "ItemList",
+          "name": "Leadership and Awards",
+          "alternateName": [
+            "Leadership",
+            "Achievements",
+            "Awards",
+            "Volunteering"
+          ],
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Google Developer Student Club Lead" },
+            { "@type": "ListItem", "position": 2, "name": "Tiara 2024 Web Lead" },
+            { "@type": "ListItem", "position": 3, "name": "HackToFuture Organizer" }
+          ]
+        },
+        {
+          "@type": "ItemList",
           "name": "Technical Skills",
           "alternateName": [
             "Skills",
@@ -194,22 +227,27 @@
             {
               "@type": "ListItem",
               "position": 1,
-              "name": "Languages: TypeScript, JavaScript, Python, C++"
+              "name": "Languages: TypeScript, JavaScript, Python, SQL, C++, Bash, HTML, CSS"
             },
             {
               "@type": "ListItem",
               "position": 2,
-              "name": "Frontend: React, Next.js, Tailwind CSS, shadcn/ui"
+              "name": "Frontend: React, Next.js, Astro, Tailwind CSS, shadcn/ui, Design Systems, Accessibility"
             },
             {
               "@type": "ListItem",
               "position": 3,
-              "name": "Backend: Node.js, REST, Server-Sent Events, Redis"
+              "name": "Backend and Data: Node.js, REST, Distributed Systems, PostgreSQL, MongoDB, Redis, Drizzle"
             },
             {
               "@type": "ListItem",
               "position": 4,
-              "name": "Data and Tools: PostgreSQL, Neon, Drizzle, Docker, CI/CD, Vite"
+              "name": "Tools and Testing: Git, Docker, CI/CD, Linux, Playwright, Vitest"
+            },
+            {
+              "@type": "ListItem",
+              "position": 5,
+              "name": "Security: OWASP Top 10, Threat Modeling, Metasploit, John the Ripper, Networking, Packet Tracer"
             }
           ]
         },
@@ -224,8 +262,8 @@
           ],
           "itemListElement": [
             { "@type": "ListItem", "position": 1, "name": "Biga" },
-            { "@type": "ListItem", "position": 2, "name": "New Tab Dashboard" },
-            { "@type": "ListItem", "position": 3, "name": "The Mandala Studio" }
+            { "@type": "ListItem", "position": 2, "name": "VoxShield" },
+            { "@type": "ListItem", "position": 3, "name": "New Tab Dashboard" }
           ]
         }
       ]
