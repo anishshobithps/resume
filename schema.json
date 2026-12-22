@@ -60,6 +60,8 @@
         "MongoDB",
         "Redis",
         "Drizzle",
+        "LLM Agents",
+        "Gemini API",
         "Git",
         "Docker",
         "CI/CD",
@@ -78,14 +80,9 @@
           "@type": "Occupation",
           "name": "Open Source Developer",
           "alternateName": [
-            "Open Source Maintainer",
             "Open Source Contributor",
             "Software Developer"
           ],
-          "occupationLocation": {
-            "@type": "Place",
-            "name": "Hybrid"
-          },
           "startDate": "2020-01"
         },
         {
@@ -124,8 +121,8 @@
         {
           "@type": "SoftwareSourceCode",
           "name": "VoxShield",
-          "url": "https://github.com/what-group/VoxShield",
-          "programmingLanguage": ["TypeScript", "Next.js", "Gemini API", "ElevenLabs", "Redis"]
+          "url": "https://n10nce.dev/p/voxshield",
+          "programmingLanguage": ["TypeScript", "Next.js", "Gemini API", "ElevenLabs", "Drizzle", "Redis"]
         },
         {
           "@type": "SoftwareSourceCode",
@@ -208,9 +205,9 @@
             "Volunteering"
           ],
           "itemListElement": [
-            { "@type": "ListItem", "position": 1, "name": "Google Developer Student Club Lead" },
-            { "@type": "ListItem", "position": 2, "name": "Tiara 2024 Web Lead" },
-            { "@type": "ListItem", "position": 3, "name": "HackToFuture Organizer" }
+            { "@type": "ListItem", "position": 1, "name": "Google Developer Student Club Lead, SJEC" },
+            { "@type": "ListItem", "position": 2, "name": "Web Lead, Tiara 2024" },
+            { "@type": "ListItem", "position": 3, "name": "Organizer, HackToFuture" }
           ]
         },
         {
@@ -227,7 +224,7 @@
             {
               "@type": "ListItem",
               "position": 1,
-              "name": "Languages: TypeScript, JavaScript, Python, SQL, C++, Bash, HTML, CSS"
+              "name": "Programming: TypeScript, JavaScript, Python, SQL, C++, Bash, HTML, CSS"
             },
             {
               "@type": "ListItem",
@@ -242,7 +239,7 @@
             {
               "@type": "ListItem",
               "position": 4,
-              "name": "Tools and Testing: Git, Docker, CI/CD, Linux, Playwright, Vitest"
+              "name": "AI and Tools: LLM Agents, Gemini API, Git, Docker, CI/CD, Linux, Playwright, Vitest"
             },
             {
               "@type": "ListItem",

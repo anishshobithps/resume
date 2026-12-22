@@ -10,7 +10,7 @@
     TypeScript, JavaScript, Python, SQL, C++, Bash, HTML, CSS, Go,
     React, Next.js, Astro, Tailwind CSS, shadcn/ui, Design Systems, Accessibility, WXT, Manifest V3,
     Node.js, REST, Distributed Systems, PostgreSQL, MongoDB, Redis, Drizzle, Protocol Buffers,
-    Gemini API, ElevenLabs,
+    LLM Agents, Gemini API, ElevenLabs,
     Git, Docker, CI/CD, Linux, Playwright, Vitest,
     OWASP Top 10, Threat Modeling, Metasploit, John the Ripper, Networking, Packet Tracer,
     Software Engineer, SDE, Full Stack, Frontend, Backend, Open Source, Cybersecurity,
@@ -41,9 +41,10 @@
 \input{sections/projects}
 \sectiongap
 \input{sections/leadership}
-\sectiongap
+\sectiongap[-7pt]
 \input{sections/skills}
 
+\ifdefined\atscopy\else
 \embedfile[
   mimetype=application/ld+json,
   desc={Schema.org structured data - Anish Shobith P S},
@@ -55,5 +56,6 @@
   desc={JSON Resume - Anish Shobith P S},
   afrelationship={/Supplement}
 ]{resume.json}
+\fi
 
 \end{document}

@@ -6,16 +6,16 @@
   {Go, TypeScript, Next.js, PostgreSQL, Redis, Protocol Buffers, Docker}
   {
     \item Built a live code-sharing tool: a Go CLI streams file changes to a Next.js viewer as protobuf frames
-    \item Designed its Go API to scale across instances via Redis pub/sub, with WCAG checks enforced in CI
+    \item Designed its Go API to scale via Redis pub/sub, with a written threat model and WCAG checks in CI
   }
 
 \project
   {VoxShield}
-  {https://github.com/what-group/VoxShield}
-  {TypeScript, Next.js, Gemini API, ElevenLabs, Redis}
+  {https://n10nce.dev/p/voxshield}
+  {TypeScript, Next.js, Gemini API, ElevenLabs, Drizzle, Redis}
   {
-    \item Created an LLM voice agent that stages live scam calls in three languages so parents can practice
-    \item Paired the LLM with a rule engine that decides each result, covered by unit and browser tests
+    \item Created an anti-scam LLM voice agent that teaches parents to spot phone fraud in three languages
+    \item Paired the LLM with a rule engine that flags risky replies, covered by unit and browser tests
   }
 
 \project

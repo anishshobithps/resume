@@ -35,10 +35,9 @@
       "position": "Open Source Developer",
       "url": "https://anishshobithps.com",
       "startDate": "2020-01",
-      "location": "Hybrid",
       "highlights": [
-        "Rewrote the disease.sh Node.js API client in TypeScript and fixed type exports in undici",
-        "Gave 8+ technical talks and workshops, including teaching the MERN stack at MITS Kochi",
+        "Rewrote the disease.sh Node.js client in TypeScript and landed a type-export fix in Node.js undici",
+        "Delivered 8+ technical talks and workshops, including MERN stack sessions at MITS Kochi",
         "Published 4+ technical blog posts on topics such as Unicode, PDF metadata, and automation"
       ]
     },
@@ -52,7 +51,7 @@
       "highlights": [
         "Unified operational data into a single interface with internal tools, eliminating manual lookups",
         "Migrated the legacy front-end to a shadcn/ui component system, standardizing product UI patterns",
-        "Raised internal workflow efficiency an estimated 10-20% by clearing a backlog of production bugs"
+        "Cleared a backlog of production bugs, speeding up internal workflows by an estimated 10-20%"
       ]
     }
   ],
@@ -65,7 +64,7 @@
       "startDate": "2026-07",
       "endDate": "2028-05",
       "highlights": [
-        "Mini-project: gamified web-security training platform with auto-scored labs for the OWASP Top 10"
+        "Projects: gamified OWASP Top 10 security platform and campus network in Packet Tracer"
       ]
     },
     {
@@ -76,38 +75,41 @@
       "startDate": "2020-12",
       "endDate": "2024-05",
       "highlights": [
-        "Final-year project: augmented-reality indoor navigation with Dijkstra shortest-path routing"
+        "Projects: augmented-reality indoor navigation app in Unity and sorting visualizer in C++ with OpenGL"
       ]
     }
   ],
   "volunteer": [
     {
-      "organization": "Google Developer Student Club, St Joseph Engineering College",
+      "organization": "SJEC",
       "position": "Google Developer Student Club Lead",
       "url": "https://gdgsjec.in/team/",
-      "startDate": "2023",
-      "endDate": "2024",
+      "startDate": "2023-06",
+      "endDate": "2024-06",
+      "summary": "Google Developer Student Club at St Joseph Engineering College",
       "highlights": [
-        "Ran community workshops and mentored juniors"
+        "Ran workshops and automated event certificates in Python"
       ]
     },
     {
-      "organization": "Tiara 2024, St Joseph Engineering College",
-      "position": "Tiara 2024 Web Lead",
+      "organization": "Tiara 2024",
+      "position": "Web Lead",
       "url": "https://github.com/tiarasjec/website",
-      "startDate": "2024",
-      "endDate": "2024",
+      "startDate": "2024-03",
+      "endDate": "2024-05",
+      "summary": "National techno-cultural fest at St Joseph Engineering College",
       "highlights": [
-        "Shipped the national fest website with registration, payments, and admin roles"
+        "Shipped the fest website with registration and payments"
       ]
     },
     {
-      "organization": "HackToFuture, St Joseph Engineering College",
-      "position": "HackToFuture Organizer",
-      "startDate": "2023",
-      "endDate": "2023",
+      "organization": "HackToFuture",
+      "position": "Organizer",
+      "startDate": "2023-04",
+      "endDate": "2023-04",
+      "summary": "Hackathon at St Joseph Engineering College",
       "highlights": [
-        "Co-organized the hackathon and prototyped its judge evaluation app"
+        "Co-ran the hackathon and prototyped its judge evaluation app"
       ]
     }
   ],
@@ -130,7 +132,7 @@
   ],
   "skills": [
     {
-      "name": "Languages",
+      "name": "Programming",
       "keywords": ["TypeScript", "JavaScript", "Python", "SQL", "C++", "Bash", "HTML", "CSS"]
     },
     {
@@ -142,8 +144,8 @@
       "keywords": ["Node.js", "REST", "Distributed Systems", "PostgreSQL", "MongoDB", "Redis", "Drizzle"]
     },
     {
-      "name": "Tools and Testing",
-      "keywords": ["Git", "Docker", "CI/CD", "Linux", "Playwright", "Vitest"]
+      "name": "AI and Tools",
+      "keywords": ["LLM Agents", "Gemini API", "Git", "Docker", "CI/CD", "Linux", "Playwright", "Vitest"]
     },
     {
       "name": "Security",
@@ -159,9 +161,9 @@
     },
     {
       "name": "VoxShield",
-      "url": "https://github.com/what-group/VoxShield",
-      "description": "Practice scam calls for parents: an LLM voice agent plays a scammer live in English, Hindi, or Kannada while a rule engine decides the result. Wispr Flow hackathon finalist, built in a team of two.",
-      "keywords": ["TypeScript", "Next.js", "Gemini API", "ElevenLabs", "Redis"]
+      "url": "https://n10nce.dev/p/voxshield",
+      "description": "Scam prevention for families: an LLM voice agent runs safe practice calls in English, Hindi, or Kannada so parents learn to recognize phone fraud, and a rule engine flags risky replies such as sharing an OTP. Wispr Flow hackathon finalist, built in a team of three.",
+      "keywords": ["TypeScript", "Next.js", "Gemini API", "ElevenLabs", "Drizzle", "Redis"]
     },
     {
       "name": "New Tab Dashboard",

@@ -10,7 +10,7 @@
 \RequirePackage{microtype}
 \RequirePackage{embedfile}
 
-\geometry{a4paper, margin=0.4in}
+\geometry{a4paper, hmargin=0.4in, vmargin=0.3in}
 
 \raggedright
 \pagestyle{empty}
@@ -27,96 +27,104 @@
 \setlist[itemize]{
   itemsep=-2pt,
   leftmargin=12pt,
-  topsep=7pt
+  topsep=5pt
 }
 
 \setlength{\parskip}{0pt}
 \setlength{\parindent}{0pt}
 
-\newcommand{\sectiongap}{\par\vspace{-14pt}\vfill}
+\newcommand{\sectiongap}[1][-14pt]{\par\vspace{#1}\vfill}
 
 \ExplSyntaxOn
-\box_new:N \l__ats_box
+\seq_new:N \l__ats_visible_seq
+\str_new:N \l__ats_actual_str
 \str_new:N \l__ats_hex_str
-\tl_new:N \l__ats_width_tl
-\tl_new:N \l__ats_height_tl
-\tl_new:N \l__ats_depth_tl
-\tl_new:N \l__ats_visible_tl
-\tl_new:N \l__ats_unicode_tl
-\tl_new:N \l__ats_glyph_tl
-\tl_new:N \l__ats_font_tl
+\int_new:N \l__ats_left_int
+\int_new:N \l__ats_size_int
+\bool_new:N \l__ats_placed_bool
+\tl_new:N \l__ats_key_tl
+\prop_new:N \g__ats_used_prop
 
-\cs_new_protected:Npn \__ats_measure:n #1
+\seq_const_from_clist:Nn \c__ats_variants_seq
   {
-    \hbox_set:Nn \l__ats_box {#1}
-    \tl_set:Ne \l__ats_width_tl { \dim_to_decimal_in_bp:n { \box_wd:N \l__ats_box } }
-    \tl_set:Ne \l__ats_height_tl { \dim_to_decimal_in_bp:n { \box_ht:N \l__ats_box } }
-    \tl_set:Ne \l__ats_depth_tl { \dim_to_decimal_in_bp:n { \box_dp:N \l__ats_box } }
+    tlf-ot1, tlf-ly1--base, lf-ot1, lf-ly1--base, lf-t1--base,
+    osf-ot1, tosf-ot1, osf-ly1--base, tosf-ly1--base
   }
 
-\cs_new_protected:Npn \__ats_object:nN #1#2
+\msg_new:nnn { ats } { full } { No~font~variant~left~for~'#1'. }
+
+\cs_new:Npn \__ats_name:n #1
   {
-    \tex_immediate:D \tex_pdfobj:D #1
-    \tl_set:Ne #2 { \int_use:N \tex_pdflastobj:D }
+    \str_case:nnF {#1}
+      { { . } { period } { / } { slash } { - } { hyphen } { 0 } { zero } { 1 } { one } }
+      {#1}
   }
 
-\cs_new_protected:Npn \__ats_unicode:n #1
+\cs_new:Npn \__ats_tfm:n #1
+  { XCharter- \str_if_eq:eeTF { \f@series } { b } { Bold } { Roman } - #1 }
+
+\cs_new_protected:Npn \__ats_map:nn #1#2
   {
-    \str_set_convert:Nnnn \l__ats_hex_str {#1} { } { utf16be / hex }
-    \__ats_object:nN
+    \str_set_convert:Nnnn \l__ats_hex_str {#2} { } { utf16be / hex }
+    \tex_pdfglyphtounicode:D {#1}
+      { \str_range:Nnn \l__ats_hex_str { 1 } { 4 } \__ats_rest:n { 5 } }
+  }
+
+\cs_new:Npn \__ats_rest:n #1
+  {
+    \int_compare:nNnF {#1} > { \str_count:N \l__ats_hex_str }
       {
-        stream
-          {
-            /CIDInit ~ /ProcSet ~ findresource ~ begin ~ 12 ~ dict ~ begin ~ begincmap ~
-            /CMapName ~ /AtsLink ~ def ~ /CMapType ~ 2 ~ def ^^J
-            1 ~ begincodespacerange ^^J <00> ~ <FF> ^^J endcodespacerange ^^J
-            1 ~ beginbfchar ^^J <41> ~ < \l__ats_hex_str > ^^J endbfchar ^^J
-            endcmap ~ CMapName ~ currentdict ~ /CMap ~ defineresource ~ pop ~ end ~ end
-          }
+        \c_space_tl \str_range:Nnn \l__ats_hex_str {#1} { #1 + 3 }
+        \exp_args:Ne \__ats_rest:n { \int_eval:n { #1 + 4 } }
       }
-      \l__ats_unicode_tl
   }
 
-\cs_new_protected:Npn \__ats_font:
+\cs_new_protected:Npn \__ats_try:nnn #1#2#3
   {
-    \tex_immediate:D \tex_pdfxform:D \l__ats_box
-    \tl_set:Ne \l__ats_visible_tl { \int_use:N \tex_pdflastxform:D }
-    \__ats_object:nN
-      { stream { \l__ats_width_tl \c_space_tl 0 ~ d0 ~ 1 ~ 0 ~ 0 ~ 1 ~ 0 ~ - \l__ats_depth_tl \c_space_tl cm ~ /V ~ Do } }
-      \l__ats_glyph_tl
-    \__ats_object:nN
+    \tl_set:Ne \l__ats_key_tl { tfm: \__ats_tfm:n {#3} / \__ats_name:n {#1} }
+    \prop_if_in:NVF \g__ats_used_prop \l__ats_key_tl
       {
-        {
-          << ~ /Type ~ /Font ~ /Subtype ~ /Type3 ~
-          /FontBBox ~ [ 0 ~ - \l__ats_depth_tl \c_space_tl \l__ats_width_tl \c_space_tl \l__ats_height_tl ] ~
-          /FontMatrix ~ [ 0.1 ~ 0 ~ 0 ~ 0.1 ~ 0 ~ 0 ] ~
-          /FirstChar ~ 65 ~ /LastChar ~ 65 ~ /Widths ~ [ \l__ats_width_tl ] ~
-          /Encoding ~ << ~ /Type ~ /Encoding ~ /Differences ~ [ 65 ~ /link ] ~ >> ~
-          /CharProcs ~ << ~ /link ~ \l__ats_glyph_tl \c_space_tl 0 ~ R ~ >> ~
-          /Resources ~ << ~ /XObject ~ << ~ /V ~ \l__ats_visible_tl \c_space_tl 0 ~ R ~ >> ~ >> ~
-          /ToUnicode ~ \l__ats_unicode_tl \c_space_tl 0 ~ R ~ >>
-        }
+        \prop_gput:NVn \g__ats_used_prop \l__ats_key_tl { }
+        \exp_args:NV \__ats_map:nn \l__ats_key_tl {#2}
+        \group_begin:
+          \tex_font:D \l__ats_font = \__ats_tfm:n {#3} ~ at ~ \f@size pt \scan_stop:
+          \l__ats_font #1
+        \group_end:
+        \bool_set_true:N \l__ats_placed_bool
       }
-      \l__ats_font_tl
   }
 
-\cs_new_protected:Npn \__ats_show:nn #1#2
+\cs_new_protected:Npn \__ats_glyph:nn #1#2
   {
-    \__ats_measure:n {#1}
-    \hbox_set_to_wd:Nnn \l_tmpa_box { \box_wd:N \l__ats_box }
-      { \tex_pdfliteral:D { BT ~ /T ~ 10 ~ Tf ~ <41> ~ Tj ~ ET } \hfil }
-    \box_set_ht:Nn \l_tmpa_box { \box_ht:N \l__ats_box }
-    \box_set_dp:Nn \l_tmpa_box { \box_dp:N \l__ats_box }
-    \__ats_unicode:n {#2}
-    \__ats_font:
-    \tex_immediate:D \tex_pdfxform:D
-      resources { /Font ~ << ~ /T ~ \l__ats_font_tl \c_space_tl 0 ~ R ~ >> } \l_tmpa_box
+    \bool_set_false:N \l__ats_placed_bool
+    \seq_map_inline:Nn \c__ats_variants_seq
+      {
+        \__ats_try:nnn {#1} {#2} {##1}
+        \bool_if:NT \l__ats_placed_bool { \seq_map_break: }
+      }
+    \bool_if:NF \l__ats_placed_bool { \msg_error:nnn { ats } { full } {#1} }
+  }
+\cs_generate_variant:Nn \__ats_glyph:nn { ne }
+
+\NewDocumentCommand \atstext { m m }
+  {
     \mode_leave_vertical:
-    \tex_pdfrefxform:D \tex_pdflastxform:D
+    \seq_set_split:Nnn \l__ats_visible_seq { } {#1}
+    \str_set:Ne \l__ats_actual_str {#2}
+    \int_set:Nn \l__ats_left_int { \seq_count:N \l__ats_visible_seq }
+    \seq_map_inline:Nn \l__ats_visible_seq
+      {
+        \int_set:Nn \l__ats_size_int
+          { \int_div_truncate:nn { \str_count:N \l__ats_actual_str } { \l__ats_left_int } }
+        \__ats_glyph:ne {##1} { \str_range:Nnn \l__ats_actual_str { 1 } { \l__ats_size_int } }
+        \str_set:Ne \l__ats_actual_str
+          { \str_range:Nnn \l__ats_actual_str { \l__ats_size_int + 1 } { -1 } }
+        \int_decr:N \l__ats_left_int
+      }
   }
 
 \NewDocumentCommand \atslink { m m m }
-  { \href {#1} { \__ats_show:nn {#2} {#3} } }
+  { \href {#1} { \atstext {#2} {#3} } }
 \ExplSyntaxOff
 
 \newcommand{\shorturl}[1]{%
@@ -136,12 +144,18 @@
   \end{itemize}
 }
 
-\newcommand{\experience}[5]{%
-  \noindent\textbf{#1,} {#2} -- #3 \hfill #4 \\
+\newcommand{\experience}[4]{%
+  \noindent\textbf{#1} \hfill #3 \\
+  #2 \\
   \vspace{-6pt}
   \begin{itemize}
-    #5
+    #4
   \end{itemize}
+}
+
+\newcommand{\role}[4]{%
+  \noindent\textbf{#1,} #2 -- #3 \hfill #4\par
+  \vspace{2pt}
 }
 
 \newcommand{\education}[5]{%
