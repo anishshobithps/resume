@@ -1,58 +1,53 @@
-![resume](https://socialify.git.ci/anishshobithps/resume/image?description=1&font=Inter&forks=1&issues=1&language=1&name=1&owner=1&pattern=Solid&pulls=1&stargazers=1&theme=Auto)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/banner-dark.svg"/>
+    <img alt="Résumé as code, by Anish Shobith P S. A two-colour print shows a résumé pulled apart into three layers: the printed page, a sheet of metadata, and a green sheet of open data." src=".github/banner-light.svg" width="100%"/>
+  </picture>
+</p>
 
-My résumé, written in LaTeX and compiled in a reproducible Docker image — a
-clean single-page PDF that doubles as a small software project: versioned, built
-in CI, and layered with metadata that parsers, crawlers, and screen readers can
-read.
+<p align="center">
+  <a href="https://github.com/anishshobithps/resume/releases/latest/download/Anish_Shobith_P_S_Resume.pdf">Download the PDF</a> /
+  <a href="https://anishshobithps.com/resume">View it online</a> /
+  <a href="https://anishshobithps.com/blog/making-my-resume-machine-readable">Read the write-up</a> /
+  <a href="https://github.com/anishshobithps/resume/releases">Releases</a>
+</p>
 
-## Why
+My résumé, written in LaTeX and treated like a small software project: versioned, built in Docker, tested in CI, and released as a PDF.
 
-It started with a PDF viewer showing "resume" instead of my name in its title
-bar. That small annoyance turned into a question — what _is_ a PDF, what metadata
-can it carry, and how much of a résumé can a machine actually understand? The
-answer became this repo: a résumé treated like a production system rather than a
-Word file.
+It started with a PDF viewer showing "resume" in its title bar instead of my name. That led to a bigger question: how much of a résumé can a machine actually understand? The [write-up](https://anishshobithps.com/blog/making-my-resume-machine-readable) has the full story.
 
-📝 Full write-up — **[Making my resume machine-readable](https://anishshobithps.com/blog/making-my-resume-machine-readable)**.
+## What's in here
 
-## Prerequisites
+- A single-page résumé with titles, authorship, keywords, and licensing stored as XMP metadata.
+- [Schema.org](https://schema.org) and [JSON Resume](https://jsonresume.org) data embedded in the PDF as standard attachments.
+- Short branded links that parsers still read as the real GitHub and LinkedIn addresses.
+- A test that runs 16 open source resume parsers and text engines on every change, and blocks the release if any of them reads less than before.
 
-- [Docker](https://docs.docker.com/) — builds the LaTeX toolchain
-- [Git](https://git-scm.com/)
+## Which PDF to use
 
-Optional, for verifying the output:
+Every [release](https://github.com/anishshobithps/resume/releases/latest) has two files showing the same page.
 
-- [`exiftool`](https://exiftool.org/) — inspect embedded XMP metadata
-- [`pdftotext`](https://poppler.freedesktop.org/) (poppler) — confirm ATS text extraction
-- `python3` + [`pypdf`](https://pypi.org/project/pypdf/) — read embedded attachments
+| File | Embedded data | Use it for |
+| --- | --- | --- |
+| `Anish_Shobith_P_S_Resume.pdf` | Yes | Reading, sharing, and trying out the metadata |
+| `Anish_Shobith_P_S_Resume_ATS.pdf` | No | Uploading to job portals |
 
-> [!NOTE]
-> Compilation runs inside a custom Docker image with a pinned base image,
-> TinyTeX release, and dated TeX Live snapshot, so the same sources typeset the
-> same way everywhere. To upgrade, change the versions at the top of the
-> [`Dockerfile`](.docker/Dockerfile). The image is amd64-only (pinned in the
-> Dockerfile), so pass `--platform=linux/amd64` on Apple Silicon and other
-> arm64 hosts. `--provenance=false` stops Buildx from wrapping the result in a
-> manifest list (with attestations) that won't load into the local image store —
-> without it, `docker build` reports success but `docker run` can't find the
-> image and tries to pull it from a registry.
+Job portals get their own copy because [Apache Tika](https://tika.apache.org) adds attached files to the page text by default, so an ATS built on it can mix raw JSON into the résumé.
 
-## How to Use
+---
 
-**1. Clone the repository**
+## Quick start
+
+You need [Docker](https://docs.docker.com/get-docker/). The checks also use Python 3.10+ and [Poppler](https://poppler.freedesktop.org/).
 
 ```sh
 git clone https://github.com/anishshobithps/resume.git
 cd resume
-```
-
-**2. Build the Docker image**
-
-```sh
 docker build --platform=linux/amd64 --provenance=false -t latex-builder .docker
+scripts/build.sh
 ```
 
-**3. Compile the resume**
+Both PDFs land in the project folder. To compile one file by hand:
 
 ```sh
 docker run --rm --platform=linux/amd64 -v "$(pwd):/data" \
@@ -60,140 +55,84 @@ docker run --rm --platform=linux/amd64 -v "$(pwd):/data" \
 ```
 
 > [!NOTE]
-> `-jobname` controls the output filename — change it as you wish. Run the
-> command twice if you add cross-references or metadata that need a second
-> pass to settle (the CI compiles twice for this reason).
+> The image is amd64 only, so keep `--platform=linux/amd64` on Apple Silicon.
+> `--provenance=false` stops Buildx from adding a manifest that `docker run`
+> can't find locally.
 
-Or build both release PDFs at once, the main one and the copy for job portals:
+## Make it yours
 
-```sh
-scripts/build.sh
-```
+| To change | Edit |
+| --- | --- |
+| Content | [`sections/`](sections) |
+| Layout, fonts, and macros | [`formatting.sty`](formatting.sty) |
+| PDF metadata | [`main.tex`](main.tex) |
+| Embedded data | [`resume.json`](resume.json) and [`schema.json`](schema.json) |
+| File names | [`scripts/build.sh`](scripts/build.sh) and [`release.yml`](.github/workflows/release.yml) |
 
-**4. Check it**
+The checks compare these files with each other, so update them together. Contact details and headings the checks look for are at the top of [`scripts/check.py`](scripts/check.py) and [`scripts/ats/grade.py`](scripts/ats/grade.py).
 
-```sh
-python3 scripts/check.py
-python3 scripts/check.py --pdf Anish_Shobith_P_S_Resume.pdf
-```
+## Checks
 
-The first command checks that skills, projects, highlights, and dates match
-across `sections/`, `resume.json`, `schema.json`, and the PDF keywords. The
-second needs poppler and checks that the PDF is one page, carries both
-attachments, and extracts the canonical links.
+| Command | What it checks |
+| --- | --- |
+| `python3 scripts/check.py` | Skills, projects, dates, and highlights match across every source file |
+| `python3 scripts/check.py --pdf Anish_Shobith_P_S_Resume.pdf` | One page, both attachments present, contact line intact |
+| `scripts/ats/run.sh Anish_Shobith_P_S_Resume.pdf` | Every parser scores at least its saved [baseline](scripts/ats/baseline.json) |
 
-**5. Check how ATS parsers read it**
+Build the parsers once before the last one. They run offline, and a full pass takes about ten seconds.
 
 ```sh
 (cd scripts/ats && docker buildx bake)
-scripts/ats/run.sh Anish_Shobith_P_S_Resume.pdf
 ```
 
-This runs the PDF through open source resume parsers and text engines in Docker,
-without network access, and grades what each one recovers against `resume.json`.
-It fails if any score drops below [`baseline.json`](./scripts/ats/baseline.json).
-After an intended change, save new scores with `--update`:
+After a change you meant to make, save the new scores by adding `--update`.
 
-```sh
-scripts/ats/run.sh Anish_Shobith_P_S_Resume.pdf --update
-```
+<details>
+<summary>The parsers</summary>
 
-The `ats-screener/<platform>` rows are that project's rule-based imitation of
-commercial systems, not vendor scores. They are kept only to spot changes.
+- **Résumé parsers:** [OpenResume](https://github.com/xitanggg/open-resume), [ATS Screener](https://github.com/sunnypatell/ats-screener), [resume-parser](https://github.com/perminder-klair/resume-parser), [ResumeParser](https://github.com/antonydeepak/ResumeParser) (GATE), and [pyresparser](https://github.com/OmkarPathak/pyresparser)
+- **Text engines:** Apache Tika, [OpenCATS](https://github.com/opencats/OpenCATS)' PDF command, Poppler, pdf.js, PDFium, PyMuPDF, pypdf, pdfminer.six, pdfplumber, MarkItDown, and Tesseract OCR
 
-## ATS & text extraction
+ATS Screener also scores the résumé against six commercial systems. Those are its own rules, not vendor scores, and are kept only to spot changes.
 
-The PDF is engineered so automated systems read it as cleanly as a person does.
+</details>
 
-### Vanity links that ATS still understand
+## How it works
 
-The header displays short vanity URLs (`n10nce.dev/github`, `n10nce.dev/linkedin`),
-but text extractors read the **canonical** `github.com/…` and `linkedin.com/in/…`
-strings, so profile detection works while the page stays branded. The `\atslink`
-macro sets each visible character in one of several identical-looking XCharter
-variants and gives that character its own share of the canonical address through
-the font's `/ToUnicode` map. It is ordinary visible text, so parsers that ignore
-`/ActualText` still read it, in the right place on the line: Poppler, pdf.js,
-pypdf, pdfminer, pdfplumber, PDFium, and MuPDF all agree. OCR-based tools still
-read the printed short URL. The link's `href` points at the `n10nce.dev` redirect,
-keeping any click analytics intact. `\atstext` does the same for plain text, so
-the printed "GDSC" extracts as its full name.
+### Metadata
 
-Verify it:
-
-```sh
-pdftotext Anish_Shobith_P_S_Resume.pdf - | grep -iE 'github|linkedin'
-# prints the canonical github.com / linkedin.com URLs, not n10nce.dev
-```
-
-### Clean text extraction
-
-`formatting.sty` enables Unicode glyph mapping (`glyphtounicode`,
-`\pdfgentounicode`), so copied and extracted text comes out as real characters
-rather than a jumble of ligatures. The PDF is not tagged (`pdfinfo` reports
-`Tagged: no`), so it does not claim PDF/UA conformance.
-
-### Embedded structured data
-
-The compiled PDF carries rich metadata across several standards, readable by ATS
-platforms, semantic crawlers, and document parsers:
-
-| Standard           | Source                     | Description                                                      |
-| ------------------ | -------------------------- | ---------------------------------------------------------------- |
-| XMP / Dublin Core  | `\hypersetup` in `main.tex`| Title, author, keywords, rights, language, dates                 |
-| IPTC Core          | `\hypersetup` in `main.tex`| Contact email, URL, address                                      |
-| Schema.org JSON-LD | `schema.json` (embedded)   | Person, occupation, education, awards, projects, and skills      |
-| JSON Resume        | `resume.json` (embedded)   | Open, machine-readable resume format                             |
-
-> [!NOTE]
-> Two traps the write-up documents (and this repo works around):
-> `\hypersetup` must stay in [`main.tex`](./main.tex) — `hyperxmp` emits no XMP
-> if it runs from a `.sty` file. And avoid LaTeX commands inside metadata values
-> (`\DTMtoday`, `\textendash`, …); they silently corrupt the XMP block instead
-> of erroring. Attachments use `embedfile` (spec-compliant name tree), not
-> `attachfile2`, whose annotations parsers can't see.
-
-> [!TIP]
-> Apache Tika, which many hiring systems build on, appends attached files to the
-> page text by default, so an ATS can see the raw JSON next to the resume. Each
-> release therefore ships two PDFs with the same page: the main one keeps the
-> attachments, and the `_ATS` copy leaves them out for job portals.
-
-Inspect the XMP metadata:
+`\hypersetup` in `main.tex` writes the XMP. Two things to know before changing it: it has to stay in `main.tex`, because `hyperxmp` writes nothing when it runs from a `.sty` file, and LaTeX commands inside its values silently break the output.
 
 ```sh
 exiftool -xmp:all Anish_Shobith_P_S_Resume.pdf
 ```
 
-Extract the embedded JSON attachments:
+### Embedded data
 
-```sh
-python3 -c "
+`embedfile` attaches both JSON files through the PDF's standard name tree, where tools can find them. To read them back with [pypdf](https://pypi.org/project/pypdf/):
+
+```python
 import pypdf
-r = pypdf.PdfReader('Anish_Shobith_P_S_Resume.pdf')
-for name, data in r.attachments.items():
-    print(f'--- {name} ---')
-    print(data[0].decode('utf-8'))
-"
+
+reader = pypdf.PdfReader("Anish_Shobith_P_S_Resume.pdf")
+for name, data in reader.attachments.items():
+    print(f"--- {name} ---")
+    print(data[0].decode("utf-8"))
 ```
 
-## Customization
+### Links parsers can read
 
-- **Content** — edit the files in [`sections/`](./sections/); adjust PDF metadata in [`main.tex`](./main.tex).
-- **Formatting** — change layout, fonts, and macros in [`formatting.sty`](./formatting.sty).
-- **Links** — point [`sections/header.tex`](./sections/header.tex) at your own handles; `\atslink{href}{visible}{extracted}` sets the displayed text and the canonical string ATS should read.
-- **Structured data** — update [`schema.json`](./schema.json) and [`resume.json`](./resume.json) to reflect your own information.
+The header shows `n10nce.dev/github`, but parsers get `github.com/anishshobithps`. The `\atslink` macro sets each letter in one of several identical-looking XCharter variants, and gives it a share of the real address through the font's `/ToUnicode` map. The text stays visible and in place, so it also works in parsers that ignore `/ActualText`. OCR still reads the short link.
 
-## Releases
+`\atstext` does the same for plain text: the page says "GDSC", and parsers read the full name.
 
-> [!IMPORTANT]
-> GitHub Actions builds and checks the PDF on every pull request and push to
-> `main` that touches the sources, then compares every ATS parser with the saved
-> baseline. Pushes to `main` (and manual runs on it) publish both PDFs as a new
-> release, but only if every check passes.
+### Releases
 
-Download the latest compiled PDF from the [Releases](https://github.com/anishshobithps/resume/releases/latest) page.
+Every pull request and push to `main` that touches the résumé builds both PDFs and runs all the checks. If they pass, a push to `main` publishes the next version.
+
+> [!NOTE]
+> The PDF is not tagged, so it doesn't claim PDF/UA accessibility.
 
 ## License
 
-Licensed under the Apache-2.0 License. See [`LICENSE`](./LICENSE) for details.
+[Apache-2.0](LICENSE)
