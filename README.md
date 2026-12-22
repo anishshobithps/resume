@@ -27,8 +27,10 @@ Optional, for verifying the output:
 - `python3` + [`pypdf`](https://pypi.org/project/pypdf/) — read embedded attachments
 
 > [!NOTE]
-> Compilation runs inside a custom Docker image for consistency and
-> reproducibility across environments. The image is amd64-only (pinned in the
+> Compilation runs inside a custom Docker image with a pinned base image,
+> TinyTeX release, and dated TeX Live snapshot, so the same sources typeset the
+> same way everywhere. To upgrade, change the versions at the top of the
+> [`Dockerfile`](.docker/Dockerfile). The image is amd64-only (pinned in the
 > Dockerfile), so pass `--platform=linux/amd64` on Apple Silicon and other
 > arm64 hosts. `--provenance=false` stops Buildx from wrapping the result in a
 > manifest list (with attestations) that won't load into the local image store —
@@ -62,19 +64,33 @@ docker run --rm --platform=linux/amd64 -v "$(pwd):/data" \
 > command twice if you add cross-references or metadata that need a second
 > pass to settle (the CI compiles twice for this reason).
 
-## ATS & accessibility
+**4. Check it**
+
+```sh
+python3 scripts/check.py
+python3 scripts/check.py --pdf Anish_Shobith_P_S_Resume.pdf
+```
+
+The first command checks that skills, projects, highlights, and dates match
+across `sections/`, `resume.json`, `schema.json`, and the PDF keywords. The
+second needs poppler and checks that the PDF is one page, carries both
+attachments, and extracts the canonical links.
+
+## ATS & text extraction
 
 The PDF is engineered so automated systems read it as cleanly as a person does.
 
 ### Vanity links that ATS still understand
 
-The header displays short vanity URLs (`n10nce.dev/github`, `n10nce.dev/linkedin`)
-but tags each one with a PDF `/ActualText` entry through the `\atslink` macro
-(backed by the `accsupp` package). Text extractors, copy-paste, screen readers,
-and ATS parsers pull out the **canonical** `github.com/…` and `linkedin.com/in/…`
-strings — so profile-detection works — while the printed page stays branded and
-tidy. The link's `href` still points at the `n10nce.dev` redirect, keeping any
-click analytics intact.
+The header displays short vanity URLs (`n10nce.dev/github`, `n10nce.dev/linkedin`),
+but text extractors read the **canonical** `github.com/…` and `linkedin.com/in/…`
+strings, so profile detection works while the page stays branded. The `\atslink`
+macro draws each URL as the single glyph of a small Type 3 font whose
+`/ToUnicode` map holds the canonical address. Nothing is hidden or invisible, and
+it works in extractors that ignore `/ActualText`: Poppler, pdf.js, pypdf,
+pdfminer, pdfplumber, PDFium, and MuPDF all return the canonical text. OCR-based
+tools still read the printed short URL. The link's `href` points at the
+`n10nce.dev` redirect, keeping any click analytics intact.
 
 Verify it:
 
@@ -83,11 +99,12 @@ pdftotext Anish_Shobith_P_S_Resume.pdf - | grep -iE 'github|linkedin'
 # prints the canonical github.com / linkedin.com URLs, not n10nce.dev
 ```
 
-### Tagged for accessibility
+### Clean text extraction
 
 `formatting.sty` enables Unicode glyph mapping (`glyphtounicode`,
-`\pdfgentounicode`) and marks the document as tagged, so extracted text is
-accurate and screen-reader friendly rather than a jumble of ligatures.
+`\pdfgentounicode`), so copied and extracted text comes out as real characters
+rather than a jumble of ligatures. The PDF is not tagged (`pdfinfo` reports
+`Tagged: no`), so it does not claim PDF/UA conformance.
 
 ### Embedded structured data
 
@@ -98,8 +115,8 @@ platforms, semantic crawlers, and document parsers:
 | ------------------ | -------------------------- | ---------------------------------------------------------------- |
 | XMP / Dublin Core  | `\hypersetup` in `main.tex`| Title, author, keywords, rights, language, dates                 |
 | IPTC Core          | `\hypersetup` in `main.tex`| Contact email, URL, address                                      |
-| Schema.org JSON-LD | `schema.json` (embedded)   | Person, occupation, education, projects, skills with ATS aliases |
-| JSON Resume        | `resume.json` (embedded)   | Open standard parsed by ATS such as Workday, Greenhouse, Lever   |
+| Schema.org JSON-LD | `schema.json` (embedded)   | Person, occupation, education, awards, projects, and skills      |
+| JSON Resume        | `resume.json` (embedded)   | Open, machine-readable resume format                             |
 
 > [!NOTE]
 > Two traps the write-up documents (and this repo works around):
@@ -137,8 +154,9 @@ for name, data in r.attachments.items():
 ## Releases
 
 > [!IMPORTANT]
-> GitHub Actions rebuilds the image and publishes a new release on every push to
-> `main` that touches the sources (and on manual dispatch).
+> GitHub Actions builds and checks the PDF on every pull request and push to
+> `main` that touches the sources. Pushes to `main` (and manual runs on it) then
+> publish a new release, but only if every check passes.
 
 Download the latest compiled PDF from the [Releases](https://github.com/anishshobithps/resume/releases/latest) page.
 

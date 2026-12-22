@@ -5,36 +5,103 @@ on:
     branches: [main]
     paths:
       - "**.tex"
-      - "**.cls"
       - "**.sty"
       - "**.json"
+      - "scripts/**"
+      - ".docker/**"
+      - ".github/workflows/release.yml"
+  pull_request:
+    paths:
+      - "**.tex"
+      - "**.sty"
+      - "**.json"
+      - "scripts/**"
       - ".docker/**"
       - ".github/workflows/release.yml"
   workflow_dispatch:
 
 permissions:
-  contents: write
-  packages: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   IMAGE: ghcr.io/${{ github.repository_owner }}/latex-builder
   PDF_NAME: Anish_Shobith_P_S_Resume
 
 jobs:
-  release:
-    name: Compile and publish
+  build:
+    name: Compile and check
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Check that the sources agree
+        run: python3 scripts/check.py
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build builder image
+        uses: docker/build-push-action@v7
         with:
-          fetch-depth: 0
+          context: .docker
+          load: true
+          provenance: false
+          tags: latex-builder:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Stamp metadata
+        run: |
+          sed -i "s/\"lastModified\": \".*\"/\"lastModified\": \"$(date -u +'%Y-%m-%d')\"/" resume.json
+          sed -i "s/\"version\": \".*\"/\"version\": \"v${{ github.run_number }}\"/" resume.json
+          sed -i "s/\"dateModified\": \".*\"/\"dateModified\": \"$(date -u +'%Y')\"/" schema.json
+
+      - name: Compile resume
+        run: |
+          for pass in 1 2; do
+            docker run --rm --network=none -v "${{ github.workspace }}:/data" \
+              latex-builder:ci -halt-on-error -interaction=nonstopmode \
+              -jobname="$PDF_NAME" main.tex
+          done
+
+      - name: Check the PDF
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils
+          python3 scripts/check.py --pdf "$PDF_NAME.pdf"
+
+      - name: Upload the PDF
+        uses: actions/upload-artifact@v7
+        with:
+          name: resume
+          path: ${{ env.PDF_NAME }}.pdf
+          if-no-files-found: error
+
+  release:
+    name: Publish
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      packages: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download the PDF
+        uses: actions/download-artifact@v8
+        with:
+          name: resume
 
       - name: Set up Buildx
         uses: docker/setup-buildx-action@v4
@@ -55,27 +122,14 @@ jobs:
             type=raw,value=latest
             type=sha,format=short
 
-      - name: Build and push builder image
+      - name: Push builder image
         uses: docker/build-push-action@v7
         with:
           context: .docker
-          push: ${{ github.ref == 'refs/heads/main' }}
+          push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      - name: Stamp metadata dates
-        run: |
-          sed -i "s/\"lastModified\": \".*\"/\"lastModified\": \"$(date -u +'%Y-%m-%d')\"/" resume.json
-          sed -i "s/\"dateModified\": \".*\"/\"dateModified\": \"$(date -u +'%Y')\"/" schema.json
-
-      - name: Compile resume
-        run: |
-          for pass in 1 2; do
-            docker run --rm -v "${{ github.workspace }}:/data" \
-              "$IMAGE:latest" -jobname="$PDF_NAME" main.tex
-          done
 
       - name: Collect release info
         id: info
@@ -87,7 +141,6 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Publish release
-        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ github.run_number }}
