@@ -82,11 +82,10 @@ jobs:
 
       - name: Build the parsers
         uses: docker/bake-action@v7
-        env:
-          CACHE: gha
         with:
-          source: .
-          workdir: scripts/ats
+          source: scripts/ats
+          vars: CACHE=gha
+          provenance: false
 
       - name: Compare with the baseline
         run: scripts/ats/run.sh Anish_Shobith_P_S_Resume.pdf
