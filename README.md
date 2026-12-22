@@ -64,6 +64,12 @@ docker run --rm --platform=linux/amd64 -v "$(pwd):/data" \
 > command twice if you add cross-references or metadata that need a second
 > pass to settle (the CI compiles twice for this reason).
 
+Or build both release PDFs at once, the main one and the copy for job portals:
+
+```sh
+scripts/build.sh
+```
+
 **4. Check it**
 
 ```sh
@@ -76,6 +82,25 @@ across `sections/`, `resume.json`, `schema.json`, and the PDF keywords. The
 second needs poppler and checks that the PDF is one page, carries both
 attachments, and extracts the canonical links.
 
+**5. Check how ATS parsers read it**
+
+```sh
+(cd scripts/ats && docker buildx bake)
+scripts/ats/run.sh Anish_Shobith_P_S_Resume.pdf
+```
+
+This runs the PDF through open source resume parsers and text engines in Docker,
+without network access, and grades what each one recovers against `resume.json`.
+It fails if any score drops below [`baseline.json`](./scripts/ats/baseline.json).
+After an intended change, save new scores with `--update`:
+
+```sh
+scripts/ats/run.sh Anish_Shobith_P_S_Resume.pdf --update
+```
+
+The `ats-screener/<platform>` rows are that project's rule-based imitation of
+commercial systems, not vendor scores. They are kept only to spot changes.
+
 ## ATS & text extraction
 
 The PDF is engineered so automated systems read it as cleanly as a person does.
@@ -85,12 +110,14 @@ The PDF is engineered so automated systems read it as cleanly as a person does.
 The header displays short vanity URLs (`n10nce.dev/github`, `n10nce.dev/linkedin`),
 but text extractors read the **canonical** `github.com/…` and `linkedin.com/in/…`
 strings, so profile detection works while the page stays branded. The `\atslink`
-macro draws each URL as the single glyph of a small Type 3 font whose
-`/ToUnicode` map holds the canonical address. Nothing is hidden or invisible, and
-it works in extractors that ignore `/ActualText`: Poppler, pdf.js, pypdf,
-pdfminer, pdfplumber, PDFium, and MuPDF all return the canonical text. OCR-based
-tools still read the printed short URL. The link's `href` points at the
-`n10nce.dev` redirect, keeping any click analytics intact.
+macro sets each visible character in one of several identical-looking XCharter
+variants and gives that character its own share of the canonical address through
+the font's `/ToUnicode` map. It is ordinary visible text, so parsers that ignore
+`/ActualText` still read it, in the right place on the line: Poppler, pdf.js,
+pypdf, pdfminer, pdfplumber, PDFium, and MuPDF all agree. OCR-based tools still
+read the printed short URL. The link's `href` points at the `n10nce.dev` redirect,
+keeping any click analytics intact. `\atstext` does the same for plain text, so
+the printed "GDSC" extracts as its full name.
 
 Verify it:
 
@@ -126,6 +153,12 @@ platforms, semantic crawlers, and document parsers:
 > of erroring. Attachments use `embedfile` (spec-compliant name tree), not
 > `attachfile2`, whose annotations parsers can't see.
 
+> [!TIP]
+> Apache Tika, which many hiring systems build on, appends attached files to the
+> page text by default, so an ATS can see the raw JSON next to the resume. Each
+> release therefore ships two PDFs with the same page: the main one keeps the
+> attachments, and the `_ATS` copy leaves them out for job portals.
+
 Inspect the XMP metadata:
 
 ```sh
@@ -155,8 +188,9 @@ for name, data in r.attachments.items():
 
 > [!IMPORTANT]
 > GitHub Actions builds and checks the PDF on every pull request and push to
-> `main` that touches the sources. Pushes to `main` (and manual runs on it) then
-> publish a new release, but only if every check passes.
+> `main` that touches the sources, then compares every ATS parser with the saved
+> baseline. Pushes to `main` (and manual runs on it) publish both PDFs as a new
+> release, but only if every check passes.
 
 Download the latest compiled PDF from the [Releases](https://github.com/anishshobithps/resume/releases/latest) page.
 

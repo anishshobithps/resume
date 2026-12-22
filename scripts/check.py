@@ -16,10 +16,9 @@ GENERAL_KEYWORDS = {
 }
 ATTACHMENTS = ("resume.json", "schema.json")
 EXPECTED_TEXT = (
-    "anish.shobith19@gmail.com",
-    "github.com/anishshobithps",
-    "linkedin.com/in/anishshobithps",
-    "Education", "Experience", "Projects", "Leadership and Awards", "Skills",
+    "anish.shobith19@gmail.com | n10nce.dev | github.com/anishshobithps | linkedin.com/in/anishshobithps",
+    "Google Developer Student Club Lead, SJEC",
+    "Education", "Experience", "Projects", "Leadership & Awards", "Skills",
 )
 
 
@@ -32,8 +31,8 @@ def split_list(text):
 
 
 def plain(text):
-    text = re.sub(r"\\href\{[^}]*\}\{([^}]*)\}", r"\1", text)
-    return text.replace("--", "-").replace("\\%", "%").replace("\\&", "&").strip()
+    text = re.sub(r"\\(?:href|atstext)\{[^}]*\}\{([^}]*)\}", r"\1", text)
+    return text.replace("--", "-").replace("\\%", "%").replace("\\&", "&").replace("\\space ", " ").strip()
 
 
 def without_version(name):
@@ -55,8 +54,8 @@ def tex_highlights(section):
 
 
 def tex_roles():
-    rows = re.findall(r"\\item \\textbf\{([^:}]*):\} (.*)", read("sections/leadership.tex"))
-    return [(re.sub(r" \(.*\)$", "", role), plain(text)) for role, text in rows if role != "Hackathons"]
+    rows = re.findall(r"\\role\{([^}]*)\}\{([^}]*)\}\{([^}]*)\}", plain(read("sections/leadership.tex")))
+    return [row for row in rows if not row[0].startswith("Hackathon")]
 
 
 def tex_graduations():
@@ -94,8 +93,12 @@ def source_pairs():
     for key, section in (("work", "experience"), ("education", "education")):
         found = [item for entry in resume[key] for item in entry["highlights"]]
         yield f"resume.json {key} highlights", found, tex_highlights(section)
-    yield "resume.json volunteer", [(v["position"], *v["highlights"]) for v in resume["volunteer"]], tex_roles()
-    yield "schema.json Leadership and Awards", schema_list(document, "Leadership and Awards"), [r[0] for r in tex_roles()]
+    yield "resume.json volunteer", [
+        (v["position"], v["organization"], *v["highlights"]) for v in resume["volunteer"]
+    ], tex_roles()
+    yield "schema.json Leadership and Awards", schema_list(document, "Leadership and Awards"), [
+        f"{title}, {organization}" for title, organization, _ in tex_roles()
+    ]
     yield "schema.json award", person["award"], [award["title"] for award in resume["awards"]]
     yield "resume.json graduation dates", [e.get("endDate") for e in resume["education"]], tex_graduations()
     yield "main.tex pdfkeywords", pdf_keywords() - GENERAL_KEYWORDS, set(all_skills) | technologies
@@ -113,10 +116,23 @@ def run(*command):
     return subprocess.run(command, check=True, capture_output=True, text=True).stdout
 
 
+def extracted_text(path):
+    return " ".join(run("pdftotext", path, "-").split())
+
+
+def check_ats_copy(path, original):
+    problems = []
+    if not run("pdfdetach", "-list", path).startswith("0 embedded files"):
+        problems.append("the ATS copy must not carry attachments")
+    if extracted_text(path) != extracted_text(original):
+        problems.append("the ATS copy must read the same as the main PDF")
+    return problems
+
+
 def check_pdf(path):
     pages = re.search(r"^Pages:\s+(\d+)$", run("pdfinfo", path), re.MULTILINE)
     attachments = run("pdfdetach", "-list", path)
-    text = run("pdftotext", path, "-")
+    text = extracted_text(path)
     problems = []
     if pages is None or pages.group(1) != "1":
         problems.append(f"expected 1 page, found {pages.group(1) if pages else 'none'}")
@@ -128,8 +144,13 @@ def check_pdf(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pdf", help="check this compiled PDF instead of the sources")
+    parser.add_argument("--ats-copy", help="also check this attachment-free copy against --pdf")
     args = parser.parse_args()
+    if args.ats_copy and not args.pdf:
+        parser.error("--ats-copy needs --pdf")
     problems = check_pdf(args.pdf) if args.pdf else check_sources()
+    if args.ats_copy:
+        problems += check_ats_copy(args.ats_copy, args.pdf)
     for problem in problems:
         print(f"error: {problem}", file=sys.stderr)
     if problems:

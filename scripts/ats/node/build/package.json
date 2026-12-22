@@ -1,0 +1,9 @@
+{
+  "name": "ats-bench-node-build",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@reduxjs/toolkit": "1.9.5",
+    "esbuild": "0.25.10"
+  }
+}

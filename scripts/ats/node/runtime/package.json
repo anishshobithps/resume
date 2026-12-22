@@ -1,0 +1,10 @@
+{
+  "name": "ats-bench-node",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "path2d-polyfill": "2.0.1",
+    "pdfjs-dist": "6.5.438",
+    "pdfjs-legacy": "npm:pdfjs-dist@3.7.107"
+  }
+}
